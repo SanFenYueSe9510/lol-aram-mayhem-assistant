@@ -1,0 +1,23 @@
+# 依赖与构建产物
+node_modules/
+dist/
+
+# 日志与本地生成物
+data/logs/
+data/pulls/
+*.log
+
+# 本地用户战绩 & 数据快照（含隐私，勿上传公开仓库）
+data/hex_mayhem.runtime.json
+data/*.runtime.json
+
+# 遗留 sqlite（已迁移，不提交）
+*.sqlite
+
+# 环境变量（只提交模板 .env.example）
+.env
+.env.local
+
+# 系统/编辑器
+.DS_Store
+Thumbs.db

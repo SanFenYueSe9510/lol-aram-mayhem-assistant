@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' http://localhost:*;" />
+    <title>Hex Mayhem Assistant · 海克斯助手</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
+        font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        background: linear-gradient(180deg, rgba(7, 12, 22, 0.94), rgba(15, 23, 42, 0.88));
+        color: #edf6ff;
+        border: 1px solid rgba(148, 163, 184, 0.26);
+        border-radius: 18px;
+        box-shadow: 0 18px 44px rgba(2, 6, 23, 0.68);
+      }
+      .window {
+        padding: 12px 14px 14px;
+        height: 100%;
+        overflow-y: auto;
+        scrollbar-width: thin;
+      }
+      .title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        font-size: 13px;
+        background: linear-gradient(180deg, rgba(59, 130, 246, 0.18), rgba(15, 23, 42, 0.72));
+        border: 1px solid rgba(96, 165, 250, 0.34);
+        border-radius: 12px;
+        padding: 8px 10px;
+        -webkit-app-region: drag;
+      }
+      .title strong {
+        letter-spacing: 0.08em;
+      }
+      .close-btn {
+        border: none;
+        background: rgba(255,255,255,0.08);
+        color: white;
+        border-radius: 10px;
+        padding: 2px 8px;
+        cursor: pointer;
+        -webkit-app-region: no-drag;
+      }
+      label {
+        display: block;
+        font-size: 11px;
+        margin-bottom: 6px;
+        opacity: 0.8;
+      }
+      select, button {
+        width: 100%;
+        border-radius: 9px;
+        border: 1px solid rgba(255,255,255,0.14);
+        background: rgba(255,255,255,0.06);
+        color: white;
+        padding: 8px 10px;
+      }
+      .hero-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        margin: 8px 0 10px;
+      }
+      .hero-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(180deg, rgba(15, 118, 110, 0.18), rgba(15, 23, 42, 0.62));
+        border: 1px solid rgba(45, 212, 191, 0.28);
+        border-radius: 10px;
+        padding: 8px 9px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .hero-card strong { font-size: 12px; }
+      .hero-card .win {
+        opacity: 0.85;
+        font-weight: 700;
+      }
+      .rune-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+        margin-top: 8px;
+      }
+      .rune-option, .outcome-btn {
+        cursor: pointer;
+        transition: 0.18s ease;
+      }
+      .rune-option {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+        text-align: left;
+        background: rgba(148, 163, 184, 0.06);
+        border: 1px solid rgba(148, 163, 184, 0.12);
+        border-radius: 10px;
+        padding: 8px 10px;
+      }
+      .rune-option:hover, .outcome-btn:hover {
+        background: rgba(90, 161, 255, 0.22);
+        transform: translateY(-1px);
+      }
+      .tier-tag {
+        display: inline-block;
+        margin-top: 4px;
+        padding: 2px 6px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+      }
+      .tier-tag.夯爆了 { background: rgba(255, 84, 84, 0.18); color: #ffb4b4; }
+      .tier-tag.夯 { background: rgba(109, 210, 255, 0.18); color: #b9ebff; }
+      .tier-tag.普通 { background: rgba(96, 206, 140, 0.18); color: #b8ffd4; }
+      .tier-tag.拉 { background: rgba(255, 210, 92, 0.18); color: #ffd56d; }
+      .tier-tag.拉完了 { background: rgba(160, 170, 200, 0.18); color: #d7deff; }
+      .suggestion-box {
+        margin-top: 10px;
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(96, 165, 250, 0.2);
+        border-radius: 12px;
+        padding: 10px 11px;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      .status-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .status-badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+      }
+      .status-badge.夯爆了 { background: rgba(255, 84, 84, 0.18); color: #ffb4b4; }
+      .status-badge.夯 { background: rgba(109, 210, 255, 0.18); color: #b9ebff; }
+      .status-badge.普通 { background: rgba(96, 206, 140, 0.18); color: #b8ffd4; }
+      .status-badge.拉 { background: rgba(255, 210, 92, 0.18); color: #ffd56d; }
+      .status-badge.拉完了 { background: rgba(160, 170, 200, 0.18); color: #d7deff; }
+      .selected-runes {
+        margin-top: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        min-height: 28px;
+      }
+      .chip {
+        background: rgba(113, 204, 148, 0.2);
+        border: 1px solid rgba(113, 204, 148, 0.5);
+        padding: 4px 7px;
+        border-radius: 999px;
+        font-size: 11px;
+      }
+      .legend {
+        margin-top: 8px;
+        font-size: 11px;
+        opacity: 0.75;
+      }
+      .actions {
+        margin-top: 12px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .log-btn {
+        width: 100%;
+        margin-top: 10px;
+        background: rgba(30, 41, 59, 0.72);
+        border: 1px solid rgba(96, 165, 250, 0.22);
+        color: white;
+        border-radius: 9px;
+        padding: 8px 10px;
+        cursor: pointer;
+      }
+      .outcome-btn {
+        background: rgba(148, 163, 184, 0.08);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+      }
+      .meta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .meta-text {
+        font-size: 10px;
+        opacity: 0.8;
+      }
+      .tiny-badge {
+        display: inline-block;
+        font-size: 9px;
+        padding: 3px 6px;
+        border-radius: 999px;
+        background: rgba(96, 165, 250, 0.18);
+        color: #bfdbfe;
+      }
+      .round-panel {
+        margin-top: 12px;
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(52, 211, 153, 0.28);
+        border-radius: 12px;
+        padding: 9px 10px;
+        font-size: 12px;
+      }
+      .round-panel input, .round-panel .primary-btn {
+        width: 100%;
+        box-sizing: border-box;
+        border-radius: 8px;
+        border: 1px solid rgba(255,255,255,0.16);
+        background: rgba(255,255,255,0.06);
+        color: #fff;
+        padding: 7px 9px;
+        font-size: 12px;
+        margin-bottom: 6px;
+      }
+      .primary-btn { cursor: pointer; background: rgba(52, 211, 153, 0.22) !important; }
+      .primary-btn:hover { background: rgba(52, 211, 153, 0.34) !important; }
+      .round-result { margin-top: 4px; line-height: 1.55; }
+      .pick-card { color: #5eead4; font-weight: 700; }
+      .uncovered-card { color: #fca5a5; font-size: 11px; }
+      .direction-line { margin-top: 6px; opacity: 0.85; }
+    </style>
+  </head>
+  <body>
+    <div class="window">
+      <div class="title" id="window-drag-handle">
+        <strong>海克斯助手</strong>
+        <button class="close-btn" id="close-window">x</button>
+      </div>
+
+      <label for="champion-select">系统推荐池 / 切换英雄</label>
+      <select id="champion-select"></select>
+      <div class="hero-list" id="hero-recommendations"></div>
+
+      <div class="legend">已选海克斯符文</div>
+      <div class="selected-runes" id="selected-runes"></div>
+
+      <div class="suggestion-box">
+        <div class="status-row">
+          <strong>下一步建议</strong>
+          <span class="status-badge 夯" id="status-badge">夯</span>
+        </div>
+        <div id="suggestion-text">加载中...</div>
+      </div>
+
+      <div class="legend">候选海克斯符文</div>
+      <div class="rune-grid" id="rune-grid"></div>
+
+      <div class="actions">
+        <button class="outcome-btn" data-outcome="win">本局胜</button>
+        <button class="outcome-btn" data-outcome="loss">本局负</button>
+      </div>
+
+      <button class="log-btn" id="export-logs">导出日志</button>
+      <div class="legend">每次选中海克斯符文都会记录到本地数据文件，后续推荐会参考本地校验，确保不是闭门造车。</div>
+
+      <div class="round-panel">
+        <div class="status-row">
+          <strong>局内卡组建议（A 主）</strong>
+          <span class="tiny-badge">口径 A</span>
+        </div>
+        <div class="legend">填本轮随机出的 3 张增幅卡名（用逗号分隔），评估选哪张。</div>
+        <input id="round-input" placeholder="例：暴击飞弹, 灵魂虹吸, 不动如山" />
+        <button class="primary-btn" id="round-submit">评估本轮</button>
+        <div class="round-result" id="round-result"></div>
+        <button class="primary-btn" id="direction-submit" style="margin-bottom:0;background:rgba(96,165,250,0.22)!important;">展示本英雄增幅方向（B 辅）</button>
+        <div class="direction-line" id="direction-result"></div>
+      </div>
+    </div>
+
+    <script src="./renderer.js"></script>
+  </body>
+</html>

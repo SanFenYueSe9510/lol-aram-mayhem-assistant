@@ -1,0 +1,47 @@
+{
+  "name": "hex-mayhem-assistant",
+  "version": "0.3.0",
+  "description": "Hex Mayhem (海克斯乱斗) assistant: overlay for rune recommendation, local match tracking, and catalog-based third-party data.",
+  "author": "Copilot",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "desktop": "electron .",
+    "server": "node src/server.js",
+    "quickstart": "npm install && npm start",
+    "logs": "node --input-type=module -e \"import { tailLogs } from './src/services/logger.js'; console.log(tailLogs(80).join('\\n'));\"",
+    "build:win": "electron-builder --win portable",
+    "data:pull": "node scripts/pull-aram-mayhem.mjs",
+    "validate": "node --input-type=module -e \"const { getRecommendation } = await import('./src/services/analysisEngine.js'); const result = await getRecommendation('Xayah', []); console.log(JSON.stringify(result, null, 2));\""
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.1",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "electron": "^31.7.1",
+    "electron-builder": "^24.13.1"
+  },
+  "build": {
+    "appId": "com.hex.mayhem.assistant",
+    "productName": "Hex Mayhem Assistant",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "data/**/*",
+      "package.json",
+      "start.bat",
+      "README.md"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ]
+    }
+  }
+}
